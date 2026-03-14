@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Gmail Job Organizer{% endblock %}
+{% block content %}
+  <h1>Job applications</h1>
+  <p class="muted">Track companies you applied to, responses, and review requests from one place.</p>
+
+  <form action="{{ url_for('sync') }}" method="post" style="margin: 1rem 0;">
+    <button type="submit" class="btn btn-primary">Sync from Gmail</button>
+  </form>
+
+  {% if by_status %}
+  <div class="card" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    {% for status, count in by_status.items() %}
+    <span class="muted">{{ status }}: <strong>{{ count }}</strong></span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if applications %}
+  <h2>Companies ({{ applications|length }})</h2>
+  {% for a in applications %}
+  <div class="card" style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+    <div style="flex: 1; min-width: 0;">
+      <a href="{{ url_for('application_detail', app_id=a.id) }}"><strong>{{ a.company_name }}</strong></a>
+      {% if a.company_domain %}<span class="muted"> · {{ a.company_domain }}</span>{% endif %}
+      <br>
+      <span class="muted">{{ a.last_activity_date[:10] if a.last_activity_date else '—' }}</span>
+      {% if a.position_count %}<span class="muted"> · <strong>{{ a.position_count }}</strong> position{{ 's' if a.position_count != 1 else '' }}</span>{% endif %}
+      {% if a.response_count %}<span class="muted"> · {{ a.response_count }} response(s)</span>{% endif %}
+      {% if a.job_titles %}
+      <div class="job-titles muted" style="margin-top: 0.35rem; font-size: 0.85rem;">
+        {% for title in a.job_titles.split(' | ') %}
+        <span class="job-title-pill">{{ title }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <span class="pill pill-{{ a.status or 'applied' }}">{{ a.status or 'applied' }}</span>
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="muted">No applications yet. Click <strong>Sync from Gmail</strong> to pull in job-related emails.</p>
+  {% endif %}
+{% endblock %}
